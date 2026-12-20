@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PDSYO Admin Panel</title>
+<meta name="robots" content="noindex"><meta name="theme-color" content="#0B3D2E">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#0B3D2E;--g2:#1B7F3B;--bg:#F4F7F5;--ink:#111827;--mut:#6B7280;--bd:#E5E7EB;--red:#C81E1E}
+*{box-sizing:border-box}body{margin:0;font-family:'Noto Sans Bengali',Arial,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:72px}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--bd);padding:8px 12px;display:flex;align-items:center;gap:10px;padding-top:calc(8px + env(safe-area-inset-top))}
+header img{width:38px;height:38px;border-radius:50%}header b{flex:1;color:var(--g);font-size:15px;line-height:1.2}header small{display:block;color:var(--mut);font-weight:400;font-size:11px}
+main{max-width:720px;margin:auto;padding:12px}.card{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+h2{margin:0 0 8px;color:var(--g);font-size:18px}label{display:block;margin:10px 0 3px;font-size:12px;font-weight:700;color:#374151}
+input,select{width:100%;padding:10px;border:1px solid #D1D5DB;border-radius:8px;font:inherit;font-size:16px;background:#fff}
+.btn{border:0;border-radius:10px;padding:11px 16px;background:var(--g2);color:#fff;font:700 14px inherit;cursor:pointer;margin-top:12px}
+.btn.o{background:#fff;color:var(--g);border:1px solid var(--g)}.btn.s{padding:7px 12px;font-size:12px;margin:4px 4px 0 0}.btn.r{background:var(--red)}.btn:disabled{opacity:.5}
+.hide{display:none!important}.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tile{background:#F0F7F3;border-radius:10px;padding:10px;text-align:center}
+.tile b{display:block;font-size:18px;color:var(--g)}.tile span{font-size:12px;color:var(--mut)}.tile.neg b{color:var(--red)}
+.ln{border:1px solid var(--bd);border-radius:10px;padding:8px 10px 10px;margin-top:10px;background:#FAFAFA}.ln input,.ln select{margin-top:6px}
+.lh{display:flex;justify-content:space-between}.lh a{color:var(--red);text-decoration:none;font-size:13px}
+.mc{display:inline-block;margin:6px 10px 0 0;font-weight:400;font-size:13px}.mc input{width:auto;margin-right:4px}
+.tot{margin-top:12px;padding:10px;background:#ECFDF5;border-radius:8px;font-size:16px}
+.msg{margin-top:10px;padding:10px;border-radius:8px;display:none;line-height:1.6}.msg.ok{display:block;background:#DCFCE7;color:#166534}.msg.err{display:block;background:#FEE2E2;color:#991B1B}
+.it{border-bottom:1px solid var(--bd);padding:10px 0;font-size:14px}.it:last-child{border:0}.it small{color:var(--mut)}.rt{float:right;font-weight:700}
+.bd{display:inline-block;padding:1px 9px;border-radius:99px;font-size:11px;font-weight:700;background:#DCFCE7;color:#166534}.bd.CANCELLED{background:#FEE2E2;color:#991B1B}
+.row2{display:flex;gap:8px}.row2>*{flex:1}table{width:100%;border-collapse:collapse;font-size:13px}td{padding:5px 2px;border-bottom:1px solid var(--bd)}td:last-child{text-align:right}
+.tabbar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--bd);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:6}
+.tabbar button{flex:1;border:0;background:none;padding:8px 2px;font:600 11px inherit;color:var(--mut);cursor:pointer}.tabbar button span{display:block;font-size:20px}.tabbar button.on{color:var(--g)}
+</style></head><body>
+<header><img src="icon-192.png" alt=""><b>PDSYO Admin Panel<small id="who"></small></b><button class="btn o s hide" id="out" style="margin:0">লগআউট</button></header>
+<main>
+<div id="login" class="card"><h2>অ্যাডমিন লগইন</h2><p>শুধু অনুমোদিত Admin-এর Gmail দিয়ে লগইন করুন।</p><div id="gbtn"></div><div class="msg" id="lmsg"></div></div>
+<div id="app" class="hide">
+<div id="v-dash"></div><div id="v-inc" class="hide"></div><div id="v-exp" class="hide"></div><div id="v-his" class="hide"></div><div id="v-rep" class="hide"></div>
+</div></main>
+<datalist id="ml"></datalist>
+<nav class="tabbar hide" id="tabs">
+<button data-v="dash" class="on"><span>🏠</span>ড্যাশবোর্ড</button><button data-v="inc"><span>➕</span>আয়</button><button data-v="exp"><span>➖</span>ব্যয়</button><button data-v="his"><span>🧾</span>ইতিহাস</button><button data-v="rep"><span>📊</span>রিপোর্ট</button>
+</nav>
+<script>
+var API="https://script.google.com/macros/s/AKfycbwikE7OgyknP6Sl0xSBz3DYuORf5JRJs_V6uNQP2mB_JsrUkeYUOsVp20veGzDFogPKAQ/exec";
+var CID="917910880403-vl566rr30mml0s17vop80cjeqikc1eij.apps.googleusercontent.com";
+var $=function(i){return document.getElementById(i)};
+var H=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+var money=function(n){return "৳ "+Number(n||0).toLocaleString("en-US",{maximumFractionDigits:2})};
+var M=null,ME=null;
+function call(action,extra){
+  var b=Object.assign({action:action,token:sessionStorage.getItem("atk")},extra||{});
+  return fetch(API,{method:"POST",body:JSON.stringify(b)}).then(function(r){return r.json()}).then(function(j){
+    if(!j.ok){if(/লগইন|Admin নন/.test(j.error))out(j.error);throw new Error(j.error)}return j.data});
+}
+function out(m){sessionStorage.removeItem("atk");ME=null;$("app").classList.add("hide");$("tabs").classList.add("hide");$("out").classList.add("hide");$("who").textContent="";$("login").classList.remove("hide");
+  if(m){var e=$("lmsg");e.className="msg err";e.textContent=m}}
+$("out").onclick=function(){out("");if(window.google&&google.accounts)google.accounts.id.disableAutoSelect()};
+function initGsi(){
+  if(!window.google||!google.accounts)return;
+  google.accounts.id.initialize({client_id:CID,callback:function(r){sessionStorage.setItem("atk",r.credential);start()}});
+  google.accounts.id.renderButton($("gbtn"),{theme:"outline",size:"large",locale:"bn"});
+  if(sessionStorage.getItem("atk"))start();
+}
+function start(){
+  call("me").then(function(me){ME=me;return call("meta")}).then(function(m){
+    M=m;$("ml").innerHTML=m.members.map(function(x){return '<option value="'+H(x)+'">'}).join("");
+    $("login").classList.add("hide");$("app").classList.remove("hide");$("tabs").classList.remove("hide");$("out").classList.remove("hide");
+    $("who").textContent=ME.name+" • "+ME.role;
+    form("income");form("expense");go("dash");
+  }).catch(function(e){if(!ME){var x=$("lmsg");x.className="msg err";x.textContent=e.message}});
+}
+function go(v){
+  ["dash","inc","exp","his","rep"].forEach(function(k){$("v-"+k).classList.toggle("hide",k!==v)});
+  document.querySelectorAll("#tabs button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-v")===v)});
+  if(v==="dash")dash();if(v==="his")his();if(v==="rep")repInit();window.scrollTo(0,0);
+}
+$("tabs").onclick=function(e){var b=e.target.closest("button");if(b)go(b.getAttribute("data-v"))};
+
+/* ---------- ড্যাশবোর্ড ---------- */
+function dash(){
+  $("v-dash").innerHTML='<div class="card">লোড হচ্ছে...</div>';
+  call("dashboard").then(function(d){
+    $("v-dash").innerHTML='<div class="card"><h2>সারসংক্ষেপ ('+H(d.year)+')</h2><div class="tiles">'+
+    '<div class="tile"><b>'+money(d.yearIncome)+'</b><span>মোট আয়</span></div><div class="tile"><b>'+money(d.yearExpense)+'</b><span>মোট ব্যয়</span></div>'+
+    '<div class="tile'+(d.balance<0?' neg':'')+'" style="grid-column:1/3"><b>'+money(d.balance)+'</b><span>বর্তমান ব্যালেন্স</span></div>'+
+    '<div class="tile"><b>'+money(d.todayIncome)+'</b><span>আজকের আয়</span></div><div class="tile"><b>'+money(d.todayExpense)+'</b><span>আজকের ব্যয়</span></div></div></div>'+
+    '<div class="card"><h2>সাম্প্রতিক কার্যক্রম</h2>'+(d.recent.map(function(r){return '<div class="it"><span class="rt" style="color:'+(r.kind==="income"?'#166534':'#991B1B')+'">'+(r.kind==="income"?'+':'−')+money(r.total)+'</span><b>'+H(r.no)+'</b><br><small>'+H(r.date)+' • '+H(r.who)+'</small></div>'}).join("")||'কিছু নেই।')+'</div>';
+  }).catch(function(e){$("v-dash").innerHTML='<div class="msg err">'+H(e.message)+'</div>'});
+}
+
+/* ---------- আয়/ব্যয় ফর্ম (একাধিক লাইন) ---------- */
+function opts(a){return a.map(function(v){return '<option value="'+H(v)+'">'+H(v)+'</option>'}).join("")+'<option value="__new__">➕ নতুন যোগ করুন...</option>'}
+function form(kind){
+  var inc=kind==="income",root=$(inc?"v-inc":"v-exp"),h='<div class="card"><h2>'+(inc?'নতুন আয় (রশিদ)':'নতুন ব্যয় (ভাউচার)')+'</h2>';
+  h+=inc?'<label>আয়ের ধরন</label><select class="pt"><option value="Member">সদস্য</option><option value="Non-Member">সদস্য নন</option></select><div class="mb"><label>সদস্য (ID বা নাম লিখে খুঁজুন)</label><input class="mem" list="ml"></div><div class="nb hide"><label>নাম (হাতে লিখুন)</label><input class="nm"><label>মোবাইল (ঐচ্ছিক)</label><input class="mo" type="tel"></div>'
+    :'<label>প্রাপক (সদস্য / নন-মেম্বার / প্রতিষ্ঠান)</label><input class="to" list="ml" placeholder="নাম লিখুন বা সদস্য বাছুন">';
+  h+='<label>তারিখ</label><input class="dt" type="date"><div class="lines"></div><button type="button" class="btn o s addl">➕ আরেকটি লাইন</button>'+
+  '<div class="tot">সর্বমোট: <b class="tv">৳ 0</b></div><label>পেমেন্ট মাধ্যম</label><select class="me">'+opts(M.methods)+'</select><input class="men hide" placeholder="নতুন মাধ্যমের নাম">'+
+  '<label>Transaction ID (ঐচ্ছিক)</label><input class="tx">'+(inc?'':'<label>বিল/চালান নং (ঐচ্ছিক)</label><input class="bl">')+
+  '<label>মন্তব্য (ঐচ্ছিক)</label><input class="rm"><button type="button" class="btn sv">সেভ ও PDF তৈরি করুন</button><div class="msg"></div></div>';
+  var fresh=root.cloneNode(false);root.parentNode.replaceChild(fresh,root);root=fresh;
+  root.innerHTML=h;var q=function(s){return root.querySelector(s)};
+  q(".dt").value=new Date().toISOString().slice(0,10);addLine(root,inc);
+  q(".addl").onclick=function(){addLine(root,inc)};
+  root.addEventListener("click",function(e){var a=e.target.closest(".rl");if(a){e.preventDefault();if(root.querySelectorAll(".ln").length>1){a.closest(".ln").remove();calc(root,inc)}}});
+  root.addEventListener("input",function(){calc(root,inc)});
+  root.addEventListener("change",function(e){var t=e.target;
+    if(t.classList.contains("pt")){var m=t.value==="Member";q(".mb").classList.toggle("hide",!m);q(".nb").classList.toggle("hide",m)}
+    if(t.classList.contains("ct")){t.parentNode.querySelector(".cn").classList.toggle("hide",t.value!=="__new__")}
+    if(t.classList.contains("me"))q(".men").classList.toggle("hide",t.value!=="__new__");
+    sub(root,inc);calc(root,inc)});
+  q(".sv").onclick=function(){save(root,kind)};
+}
+function addLine(root,inc){
+  var d=document.createElement("div");d.className="ln";
+  d.innerHTML='<div class="lh"><b>লাইন</b><a href="#" class="rl">✖ বাদ</a></div><select class="ct">'+opts(inc?M.incomeCats:M.expenseCats)+'</select><input class="cn hide" placeholder="নতুন খাতের নাম">'+
+  (inc?'<div class="mx hide"><div>'+M.months.map(function(m,i){return '<label class="mc"><input type="checkbox" value="'+m+'"> '+M.monthsBn[i]+'</label>'}).join("")+'</div><input class="yr" type="number" placeholder="সাল" value="'+new Date().getFullYear()+'"></div>':'')+
+  '<input class="ds" placeholder="বিবরণ (ঐচ্ছিক)"><input class="am" type="number" min="0" step="0.01" placeholder="টাকা (সাবস্ক্রিপশনে প্রতি মাসের)">';
+  root.querySelector(".lines").appendChild(d);sub(root,inc);
+}
+function isSub(root,inc,ln){return inc&&root.querySelector(".pt").value==="Member"&&ln.querySelector(".ct").value===M.subscription}
+function sub(root,inc){if(!inc)return;root.querySelectorAll(".ln").forEach(function(ln){var s=isSub(root,inc,ln),x=ln.querySelector(".mx");x.classList.toggle("hide",!s);
+  if(s){if(!x.querySelector("input:checked"))x.querySelectorAll("input")[new Date().getMonth()].checked=true;var a=ln.querySelector(".am");if(!a.value&&M.defaultFee)a.value=M.defaultFee}})}
+function calc(root,inc){var t=0;root.querySelectorAll(".ln").forEach(function(ln){var a=parseFloat(ln.querySelector(".am").value)||0,m=1;
+  if(isSub(root,inc,ln))m=ln.querySelectorAll(".mx input[type=checkbox]:checked").length;t+=a*m});root.querySelector(".tv").textContent=money(t)}
+function save(root,kind){
+  var inc=kind==="income",q=function(s){return root.querySelector(s)},msg=q(".msg"),btn=q(".sv");
+  var e={date:q(".dt").value,method:q(".me").value,newMethod:q(".men").value,tx:q(".tx").value,remarks:q(".rm").value,lines:[]};
+  if(inc){e.payerType=q(".pt").value;e.member=q(".mem").value;e.name=q(".nm").value;e.mobile=q(".mo").value}
+  else{var p=q(".to").value;e.paidTo=p.indexOf(" | ")>-1?p.split(" | ")[1]:p;e.bill=q(".bl").value}
+  root.querySelectorAll(".ln").forEach(function(ln){var l={category:ln.querySelector(".ct").value,newCategory:ln.querySelector(".cn").value,desc:ln.querySelector(".ds").value,amount:ln.querySelector(".am").value};
+    if(inc){l.months=[].map.call(ln.querySelectorAll(".mx input[type=checkbox]:checked"),function(c){return c.value});l.year=ln.querySelector(".yr").value}e.lines.push(l)});
+  btn.disabled=true;msg.className="msg ok";msg.textContent="সেভ হচ্ছে... PDF তৈরি হচ্ছে, একটু অপেক্ষা করুন।";
+  call(kind,{entry:e}).then(function(r){
+    msg.innerHTML='✅ সেভ হয়েছে: <b>'+H(r.no)+'</b> (মোট ৳ '+H(r.total)+', '+r.count+' লাইন)'+(r.warnings&&r.warnings.length?'<br>⚠️ '+H(r.warnings.join(" | ")):'')+
+    '<br><button class="btn s" onclick="pdf(\''+r.no+'\',0)">⬇ PDF</button><button class="btn o s" onclick="pdf(\''+r.no+'\',1)">🖨 প্রিন্ট</button><button class="btn o s" onclick="form(\''+kind+'\')">নতুন এন্ট্রি</button>';
+  }).catch(function(er){msg.className="msg err";msg.textContent="❌ "+er.message}).then(function(){btn.disabled=false});
+}
+/* ---------- PDF ডাউনলোড / প্রিন্ট ---------- */
+function pdf(no,print){
+  call("pdf",{no:no}).then(function(d){
+    var bin=atob(d.b64),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+    var url=URL.createObjectURL(new Blob([u],{type:"application/pdf"}));
+    if(print){var f=document.createElement("iframe");f.style.display="none";f.src=url;f.onload=function(){try{f.contentWindow.focus();f.contentWindow.print()}catch(e){window.open(url)}};document.body.appendChild(f);setTimeout(function(){f.remove()},120000)}
+    else{var a=document.createElement("a");a.href=url;a.download=d.name||no+".pdf";document.body.appendChild(a);a.click();a.remove()}
+  }).catch(function(e){alert(e.message)});
+}
+/* ---------- ইতিহাস ---------- */
+function his(){
+  var r=$("v-his");
+  if(!r.firstChild)r.innerHTML='<div class="card"><h2>রশিদ / ভাউচারের ইতিহাস</h2><div class="row2"><input id="hq" placeholder="🔎 নম্বর, নাম, Member ID, খাত"><select id="hk"><option value="all">সব</option><option value="income">আয়</option><option value="expense">ব্যয়</option></select></div><div id="hl"></div></div>';
+  $("hq").oninput=$("hk").onchange=function(){clearTimeout(his.t);his.t=setTimeout(his,350)};
+  $("hl").innerHTML="লোড হচ্ছে...";
+  call("history",{q:$("hq").value,kind:$("hk").value}).then(function(L){
+    $("hl").innerHTML=L.map(function(x){return '<div class="it"><span class="rt">'+money(x.total)+'</span><b>'+H(x.no)+'</b> <span class="bd '+H(x.status)+'">'+(x.status==="PAID"?'সক্রিয়':'বাতিল')+'</span><br><small>'+H(x.date)+' • '+H(x.who)+(x.memberId?' ('+H(x.memberId)+')':'')+' • '+H(x.cats.join(", "))+'</small><br>'+
+    '<button class="btn s" onclick="pdf(\''+x.no+'\',0)">⬇ PDF</button><button class="btn o s" onclick="pdf(\''+x.no+'\',1)">🖨 প্রিন্ট</button>'+(x.status==="PAID"&&ME.role==="Admin"?'<button class="btn r s" onclick="cancelIt(\''+x.no+'\')">বাতিল</button>':'')+'</div>'}).join("")||"কিছু পাওয়া যায়নি।";
+  }).catch(function(e){$("hl").innerHTML='<div class="msg err">'+H(e.message)+'</div>'});
+}
+function cancelIt(no){var r=prompt(no+" বাতিলের কারণ লিখুন (আবশ্যক):");if(!r||!r.trim())return;
+  call("cancel",{no:no,reason:r}).then(function(){his()}).catch(function(e){alert(e.message)})}
+/* ---------- রিপোর্ট (CSV) ---------- */
+var RP=null;
+function repInit(){
+  var r=$("v-rep");if(r.firstChild)return;var y=new Date().getFullYear();
+  r.innerHTML='<div class="card"><h2>রিপোর্ট</h2><div class="row2"><div><label>শুরু</label><input id="rf" type="date" value="'+y+'-01-01"></div><div><label>শেষ</label><input id="rt" type="date" value="'+new Date().toISOString().slice(0,10)+'"></div></div>'+
+  '<button class="btn o s" data-r="d">আজ</button><button class="btn o s" data-r="m">এই মাস</button><button class="btn o s" data-r="y">এই বছর</button>'+
+  '<label>সদস্য ধরন (আয়ের জন্য)</label><select id="rm"><option value="">সব</option><option value="m">শুধু সদস্য</option><option value="n">শুধু নন-মেম্বার</option></select><button class="btn" id="rg">দেখান</button><div id="ro"></div></div>';
+  r.addEventListener("click",function(e){var b=e.target.closest("[data-r]");if(!b)return;var n=new Date(),p=function(x){return x.toISOString().slice(0,10)},k=b.getAttribute("data-r");
+    $("rt").value=p(n);$("rf").value=k==="d"?p(n):k==="m"?p(new Date(n.getFullYear(),n.getMonth(),2)).slice(0,8)+"01":n.getFullYear()+"-01-01"});
+  $("rg").onclick=function(){$("ro").innerHTML="লোড হচ্ছে...";call("report",{from:$("rf").value,to:$("rt").value}).then(function(d){
+    var f=$("rm").value;d.inc=d.inc.filter(function(x){return !f||(f==="m"?x.memberId:!x.memberId)});RP=d;
+    var sm=function(a){return a.reduce(function(s,x){return s+x.amount},0)},grp=function(a){var o={};a.forEach(function(x){o[x.category]=(o[x.category]||0)+x.amount});return '<table>'+Object.keys(o).map(function(k){return '<tr><td>'+H(k)+'</td><td>'+money(o[k])+'</td></tr>'}).join("")+'</table>'};
+    $("ro").innerHTML='<div class="tiles" style="margin-top:12px"><div class="tile"><b>'+money(sm(d.inc))+'</b><span>আয়</span></div><div class="tile"><b>'+money(sm(d.exp))+'</b><span>ব্যয়</span></div></div><h3>আয় (খাতভিত্তিক)</h3>'+grp(d.inc)+'<h3>ব্যয় (খাতভিত্তিক)</h3>'+grp(d.exp)+
+    '<button class="btn s" onclick="csv(\'inc\')">⬇ আয় CSV</button><button class="btn s" onclick="csv(\'exp\')">⬇ ব্যয় CSV</button>';
+  }).catch(function(e){$("ro").innerHTML='<div class="msg err">'+H(e.message)+'</div>'})};
+}
+function csv(k){
+  var inc=k==="inc",cols=inc?["no","date","name","memberId","category","forWhat","amount","method"]:["no","date","paidTo","category","desc","amount","method"];
+  var rows=[cols].concat(RP[k].map(function(x){return cols.map(function(c){return x[c]})}));
+  var t="\uFEFF"+rows.map(function(r){return r.map(function(c){return '"'+String(c==null?"":c).replace(/"/g,'""')+'"'}).join(",")}).join("\n");
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv;charset=utf-8"}));a.download="PDSYO-"+(inc?"income":"expense")+".csv";document.body.appendChild(a);a.click();a.remove();
+}
+</script>
+<script src="https://accounts.google.com/gsi/client" async defer onload="initGsi()"></script>
+</body></html>
+
