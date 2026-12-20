@@ -230,7 +230,7 @@ footer a{color:#fff}.hide{display:none!important}
   <a href="#notice" data-i="notice">নোটিশ</a><a href="#activities" data-i="activities">কার্যক্রম</a><a href="#orgs" data-i="orgs">সংগঠনসমূহ</a>
   <a href="#gallery" data-i="gallery">গ্যালারি</a><a href="#village" data-i="village">আমাদের গ্রাম</a>
   <a href="#anthem" data-i="anthem">জাতীয় সংগীত</a><a href="#become" data-i="become">সদস্য হন</a><a href="#member" data-i="member">সদস্য লগইন</a><a href="#contact" data-i="contact">যোগাযোগ</a>
-/nav></header>
+</nav></header>
 <div class="offbar hide" id="offbar">📴 <span data-i="offline">অফলাইন — শেষবার সংরক্ষিত তথ্য দেখানো হচ্ছে</span></div>
 <div class="ovl hide" id="ovl"></div>
 <aside class="drawer" id="drawer" aria-hidden="true" aria-label="Menu">
@@ -679,7 +679,7 @@ function loadMe(){
     if(!p){h+='<div class="msg">এই Gmail দিয়ে কোনো সদস্য নিবন্ধিত নেই। <a href="#become">সদস্য হওয়ার ফর্ম পূরণ করুন</a>, অথবা নিবন্ধনের সময় দেওয়া Gmail দিয়ে লগইন করুন।</div>'}
     else{if(p["Status"]!=="Active")h+='<div class="msg">আপনার অবস্থা: '+H(p["Status"])+'। Admin অনুমোদন করলে পূর্ণ সদস্যপদ চালু হবে।</div>';
       h+='<table class="tbl">'+LBL.map(function(l){var v=p[l[0]];if(v===""||v==null)return"";return '<tr><td>'+l[1]+'</td><td>'+(l[0]==="Status"?'<span class="badge '+H(v)+'">'+H(v)+'</span>':H(v))+'</td></tr>'}).join("")+'</table>'}
-    h+='<p><button class="btn o s" id="outBtn">লগআউট</button> '+(d.canViewAll?'<button class="btn s" id="allBtn">সব সদস্যের তথ্য দেখুন</button>':'')+'</p></div></div><div id="finBox"></div><div id="rcpBox"></div>';
+    h+='<p><button class="btn o s" id="outBtn">লগআউট</button> '+(d.isAdmin?'<a class="btn s" href="admin.html">⚙ অ্যাডমিন প্যানেল</a> ':'')+(d.canViewAll?'<button class="btn s" id="allBtn">সব সদস্যের তথ্য দেখুন</button>':'')+'</p></div></div><div id="finBox"></div><div id="rcpBox"></div>';
     $("meBox").innerHTML=h;$("outBtn").onclick=logout;if(d.canViewAll)$("allBtn").onclick=loadAll;
     if(d.financeAllowed)loadFinance(tk);
     if(p)loadReceipts(tk);
