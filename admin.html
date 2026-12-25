@@ -28,9 +28,13 @@ input,select{width:100%;padding:10px;border:1px solid #D1D5DB;border-radius:8px;
 .res{background:#fff;border-radius:8px;padding:8px 10px;margin-top:8px;color:var(--ink)}
 .it{border-bottom:1px solid var(--bd);padding:10px 0;font-size:14px}.it:last-child{border:0}.it small{color:var(--mut)}.rt{float:right;font-weight:700}
 .bd{display:inline-block;padding:1px 9px;border-radius:99px;font-size:11px;font-weight:700;background:#DCFCE7;color:#166534}.bd.CANCELLED{background:#FEE2E2;color:#991B1B}
-.row2{display:flex;gap:8px}.row2>*{flex:1}table{width:100%;border-collapse:collapse;font-size:13px}td{padding:5px 2px;border-bottom:1px solid var(--bd)}td:last-child{text-align:right}
+.row2{display:flex;gap:8px}.row2>*{flex:1}
 .tabbar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--bd);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:6}
 .tabbar button{flex:1;border:0;background:none;padding:8px 2px;font:inherit;font-weight:600;font-size:11px;color:var(--mut);cursor:pointer}.tabbar button span{display:block;font-size:20px}.tabbar button.on{color:var(--g)}
+.rb{display:flex;align-items:center;gap:12px;border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin:8px 0 0;background:#fff;font-weight:400;font-size:14px;color:var(--ink);cursor:pointer}
+.rb input{width:22px;height:22px;flex:none;margin:0;padding:0}.rb.on{border-color:var(--g2);background:#F0F7F3}
+.rbtn{display:flex;gap:8px;margin-top:14px}.rbtn .btn{flex:1;margin:0}
+#ro{margin-top:14px}#ro .inner{border-top:2px solid var(--g);padding-top:6px}
 </style></head><body>
 <header><img src="icon-192.png" alt=""><b>PDSYO Admin Panel<small id="who"></small></b><button class="btn o s hide" id="out" style="margin:0">লগআউট</button></header>
 <main>
@@ -44,63 +48,94 @@ input,select{width:100%;padding:10px;border:1px solid #D1D5DB;border-radius:8px;
 </nav>
 <script>
 /* আপনার বর্তমান admin.html-এর API লিংকটি নিচের উদ্ধৃতি চিহ্নের ভেতরে বসান */
-var API="https://script.google.com/macros/s/AKfycbzVDs4bEykbD0KwdDokCACAnl_H91mf3oKdHTkPRAMnpjg9tvvtRkmrrAymaVlp_MYrzg/exec";
+var API="https://script.google.com/macros/s/AKfycbwZ4AM3ldL2s7tdmRs2-wGibZlU2xrQky7X1sh8nzFen16aP2LDJE0BACQFSy6eSzPeKQ/exec";
 var CID="917910880403-vl566rr30mml0s17vop80cjeqikc1eij.apps.googleusercontent.com";
 var $=function(i){return document.getElementById(i)};
 var H=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
 var money=function(n){return "৳ "+Number(n||0).toLocaleString("en-US",{maximumFractionDigits:2})};
+var bn=function(n){return String(n).replace(/\d/g,function(d){return "০১২৩৪৫৬৭৮৯".charAt(d)})};
 var today=function(){var d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
-var M=null,ME=null;
-function call(action,extra){
-  var b=Object.assign({action:action,token:sessionStorage.getItem("atk")},extra||{});
-  return fetch(API,{method:"POST",body:JSON.stringify(b)}).then(function(r){return r.json()}).then(function(j){
-    if(!j.ok){if(/লগইন|Admin নন/.test(j.error))out(j.error);throw new Error(j.error)}return j.data});
+/* ফোনে সংরক্ষণ (ব্যর্থ হলেও অ্যাপ চলবে) */
+var LS=function(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null};
+var M=null,ME=null,LD=null,LDt=0,cur="dash",RP=null;
+
+function call(action,extra,read){
+  var b=Object.assign({action:action,session:LS("asn")},extra||{});
+  var run=function(left){
+    return fetch(API,{method:"POST",body:JSON.stringify(b)}).then(function(r){return r.json()}).then(function(j){
+      if(!j.ok){if(/লগইন|Admin নন/.test(j.error))out(j.error);throw new Error(j.error)}return j.data
+    },function(e){if(read&&left>0)return run(left-1);throw e});
+  };
+  return run(1);
 }
-function out(m){sessionStorage.removeItem("atk");ME=null;$("app").classList.add("hide");$("tabs").classList.add("hide");$("out").classList.add("hide");$("who").textContent="";$("login").classList.remove("hide");
-  if(m){var e=$("lmsg");e.className="msg err";e.textContent=m}}
+function out(m){
+  LS("asn",null);LS("adash",null);ME=null;M=null;LD=null;
+  $("app").classList.add("hide");$("tabs").classList.add("hide");$("out").classList.add("hide");$("who").textContent="";$("login").classList.remove("hide");
+  if(m){var e=$("lmsg");e.className="msg err";e.textContent=m}
+}
 $("out").onclick=function(){out("");if(window.google&&google.accounts)google.accounts.id.disableAutoSelect()};
+
 function initGsi(){
   if(!window.google||!google.accounts)return;
-  google.accounts.id.initialize({client_id:CID,callback:function(r){sessionStorage.setItem("atk",r.credential);start()}});
+  google.accounts.id.initialize({client_id:CID,callback:function(r){
+    var e=$("lmsg");e.className="msg ok";e.textContent="লগইন হচ্ছে...";
+    fetch(API,{method:"POST",body:JSON.stringify({action:"login",token:r.credential})}).then(function(x){return x.json()}).then(function(j){
+      if(!j.ok)throw new Error(j.error);LS("asn",j.data.session);e.className="msg";e.textContent="";start();
+    }).catch(function(er){e.className="msg err";e.textContent=er.message})
+  }});
   google.accounts.id.renderButton($("gbtn"),{theme:"outline",size:"large",locale:"bn"});
-  if(sessionStorage.getItem("atk"))start();
 }
 function start(){
-  call("me").then(function(me){ME=me;return call("meta")}).then(function(m){
-    M=m;$("ml").innerHTML=m.members.map(function(x){return '<option value="'+H(x)+'">'}).join("");
-    $("login").classList.add("hide");$("app").classList.remove("hide");$("tabs").classList.remove("hide");$("out").classList.remove("hide");
-    $("who").textContent=ME.name+" • "+ME.role;
-    form("income");form("expense");go("dash");
-  }).catch(function(e){if(!ME){var x=$("lmsg");x.className="msg err";x.textContent=e.message}});
+  $("login").classList.add("hide");$("app").classList.remove("hide");$("out").classList.remove("hide");
+  var c=LS("adash");
+  if(c){try{renderDash(JSON.parse(c))}catch(e){}}else $("v-dash").innerHTML='<div class="card">লোড হচ্ছে...</div>';
+  call("init",{},true).then(function(d){
+    ME=d.me;M=d.meta;LD=d.dashboard;LDt=Date.now();LS("adash",JSON.stringify(LD));
+    $("ml").innerHTML=M.members.map(function(x){return '<option value="'+H(x)+'">'}).join("");
+    $("who").textContent=ME.name+" • "+ME.role;$("tabs").classList.remove("hide");
+    newForm("income");newForm("expense");
+    try{history.replaceState({v:"dash"},"")}catch(e){}
+    go("dash",true);
+  }).catch(function(e){
+    if(!LS("asn"))return;
+    $("v-dash").innerHTML='<div class="msg err">'+H(e.name==="TypeError"?"সংযোগে সমস্যা। ইন্টারনেট দেখে আবার চেষ্টা করুন।":e.message)+'</div><button class="btn" data-act="retry">আবার চেষ্টা করুন</button>';
+  });
 }
-function go(v){
+function go(v,np){
+  if(!M)return;
+  if(!np&&v!==cur){try{history.pushState({v:v},"")}catch(e){}}
+  cur=v;
   ["dash","inc","exp","his","rep"].forEach(function(k){$("v-"+k).classList.toggle("hide",k!==v)});
   document.querySelectorAll("#tabs button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-v")===v)});
   if(v==="dash")dash();if(v==="his")his();if(v==="rep")repInit();window.scrollTo(0,0);
 }
+window.addEventListener("popstate",function(e){var s=e.state;if(ME&&s&&s.v)go(s.v,true)});
 $("tabs").onclick=function(e){var b=e.target.closest("button");if(b)go(b.getAttribute("data-v"))};
 
-/* ---------- ড্যাশবোর্ড ---------- */
+/* ---------- ড্যাশবোর্ড (আগের তথ্য সাথে সাথে, পরে নতুন) ---------- */
+function renderDash(d){
+  $("v-dash").innerHTML='<div class="card"><h2>সারসংক্ষেপ ('+H(d.year)+')</h2><div class="tiles">'+
+  '<div class="tile"><b>'+money(d.yearIncome)+'</b><span>মোট আয়</span></div><div class="tile"><b>'+money(d.yearExpense)+'</b><span>মোট ব্যয়</span></div>'+
+  '<div class="tile'+(d.balance<0?' neg':'')+'" style="grid-column:1/3"><b>'+money(d.balance)+'</b><span>বর্তমান ব্যালেন্স</span></div>'+
+  '<div class="tile"><b>'+money(d.todayIncome)+'</b><span>আজকের আয়</span></div><div class="tile"><b>'+money(d.todayExpense)+'</b><span>আজকের ব্যয়</span></div></div></div>'+
+  '<div class="card"><h2>সাম্প্রতিক কার্যক্রম</h2>'+(d.recent.map(function(r){return '<div class="it"><span class="rt" style="color:'+(r.kind==="income"?'#166534':'#991B1B')+'">'+(r.kind==="income"?'+':'−')+money(r.total)+'</span><b>'+H(r.no)+'</b><br><small>'+H(r.date)+' • '+H(r.who)+'</small></div>'}).join("")||'কিছু নেই।')+'</div>'+
+  (ME&&ME.role==="Admin"?'<div class="card"><small style="color:#6B7280">Google Sheet-এর Dashboard ও Fee Collection নতুন এন্ট্রির পর প্রতি ৫ মিনিটে নিজে হালনাগাদ হয়। এখনই চাইলে:</small><br><button class="btn o s" data-act="rs">শিট হালনাগাদ করুন</button><div class="msg" id="rsm"></div></div>':'');
+}
 function dash(){
-  $("v-dash").innerHTML='<div class="card">লোড হচ্ছে...</div>';
-  call("dashboard").then(function(d){
-    $("v-dash").innerHTML='<div class="card"><h2>সারসংক্ষেপ ('+H(d.year)+')</h2><div class="tiles">'+
-    '<div class="tile"><b>'+money(d.yearIncome)+'</b><span>মোট আয়</span></div><div class="tile"><b>'+money(d.yearExpense)+'</b><span>মোট ব্যয়</span></div>'+
-    '<div class="tile'+(d.balance<0?' neg':'')+'" style="grid-column:1/3"><b>'+money(d.balance)+'</b><span>বর্তমান ব্যালেন্স</span></div>'+
-    '<div class="tile"><b>'+money(d.todayIncome)+'</b><span>আজকের আয়</span></div><div class="tile"><b>'+money(d.todayExpense)+'</b><span>আজকের ব্যয়</span></div></div></div>'+
-    '<div class="card"><h2>সাম্প্রতিক কার্যক্রম</h2>'+(d.recent.map(function(r){return '<div class="it"><span class="rt" style="color:'+(r.kind==="income"?'#166534':'#991B1B')+'">'+(r.kind==="income"?'+':'−')+money(r.total)+'</span><b>'+H(r.no)+'</b><br><small>'+H(r.date)+' • '+H(r.who)+'</small></div>'}).join("")||'কিছু নেই।')+'</div>';
-  }).catch(function(e){$("v-dash").innerHTML='<div class="msg err">'+H(e.message)+'</div>'});
+  if(LD&&Date.now()-LDt<15000){renderDash(LD);return}
+  if(LD)renderDash(LD);else $("v-dash").innerHTML='<div class="card">লোড হচ্ছে...</div>';
+  call("dashboard",{},true).then(function(d){LD=d;LDt=Date.now();LS("adash",JSON.stringify(d));if(cur==="dash")renderDash(d)})
+  .catch(function(e){if(!LD)$("v-dash").innerHTML='<div class="msg err">'+H(e.message)+'</div>'});
 }
 
 /* ---------- আয়/ব্যয় ফর্ম (একাধিক ব্যক্তি, প্রত্যেকের আলাদা রশিদ) ---------- */
 function opts(a){return a.map(function(v){return '<option value="'+H(v)+'">'+H(v)+'</option>'}).join("")+'<option value="__new__">➕ নতুন যোগ করুন...</option>'}
-/* "5" লিখলেও PDSYO-0005 সদস্য খুঁজে দেয় */
 function findMember(text){
   var s=String(text||"").split("|")[0].trim(),m=s.match(/^(?:PDSYO-?)?(\d+)$/i);
   if(m){var n=String(Number(m[1]));s="PDSYO-"+(n.length<4?("0000"+n).slice(-4):n)}
   return M.members.filter(function(x){return x.split(" | ")[0].toUpperCase()===s.toUpperCase()})[0]||"";
 }
-function form(kind){
+function newForm(kind){
   var inc=kind==="income",root=$(inc?"v-inc":"v-exp");
   var fresh=root.cloneNode(false);root.parentNode.replaceChild(fresh,root);root=fresh;
   root.innerHTML='<div class="card"><h2>'+(inc?'নতুন আয় (রশিদ)':'নতুন ব্যয় (ভাউচার)')+'</h2>'+
@@ -150,7 +185,6 @@ function addLine(per,inc){
   per.querySelector(".lines").appendChild(d);
 }
 function isSub(per,inc,ln){return inc&&per.querySelector(".pt").value==="Member"&&ln.querySelector(".ct").value===M.subscription}
-/* চাঁদার মাস দেখানো, উপমোট, সর্বমোট ও PDF টিক */
 function calc(root,inc){
   var total=0,people=root.querySelectorAll(".per");
   people.forEach(function(p,i){
@@ -187,62 +221,108 @@ function save(root,kind){
   });
   btn.disabled=true;msg.className="msg ok";msg.textContent=e.makePdf?"সেভ হচ্ছে... PDF তৈরি হচ্ছে, একটু অপেক্ষা করুন।":"সেভ হচ্ছে...";
   call(kind,{entry:e}).then(function(r){
-    btn.classList.add("hide");q(".addp").classList.add("hide");
+    LDt=0;btn.classList.add("hide");q(".addp").classList.add("hide");
     msg.innerHTML='✅ সেভ হয়েছে: '+r.list.length+' টি '+(inc?'রশিদ':'ভাউচার')+
     (r.warnings.length?'<br>⚠️ '+H(r.warnings.join(" | ")):'')+
-    r.list.map(function(x){return '<div class="res"><b>'+H(x.no)+'</b> • '+H(x.who)+' • ৳ '+H(x.total)+'<br><button class="btn s" onclick="pdf(\''+H(x.no)+'\',0)">⬇ PDF</button><button class="btn o s" onclick="pdf(\''+H(x.no)+'\',1)">🖨 প্রিন্ট</button></div>'}).join("")+
-    '<button class="btn o s" onclick="form(\''+kind+'\')">নতুন এন্ট্রি</button>';
+    r.list.map(function(x){return '<div class="res"><b>'+H(x.no)+'</b> • '+H(x.who)+' • ৳ '+H(x.total)+'<br><button class="btn s" data-act="pdf" data-no="'+H(x.no)+'">⬇ PDF</button><button class="btn o s" data-act="print" data-no="'+H(x.no)+'">🖨 প্রিন্ট</button></div>'}).join("")+
+    '<button class="btn o s" data-act="ne" data-kind="'+kind+'">নতুন এন্ট্রি</button>';
   }).catch(function(er){
     var net=er.name==="TypeError"||er.name==="SyntaxError";
     msg.className="msg err";msg.textContent="❌ "+(net?"সংযোগে সমস্যা। আবার সেভ করার আগে ইতিহাস ট্যাবে দেখে নিন সেভ হয়েছে কি না।":er.message);
   }).then(function(){btn.disabled=false});
 }
-/* ---------- PDF ডাউনলোড / প্রিন্ট (না থাকলে তখন তৈরি হয়) ---------- */
-function pdf(no,print){
-  call("pdf",{no:no}).then(function(d){
-    var bin=atob(d.b64),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
-    var url=URL.createObjectURL(new Blob([u],{type:"application/pdf"}));
-    if(print){var f=document.createElement("iframe");f.style.display="none";f.src=url;f.onload=function(){try{f.contentWindow.focus();f.contentWindow.print()}catch(e){window.open(url)}};document.body.appendChild(f);setTimeout(function(){f.remove()},120000)}
-    else{var a=document.createElement("a");a.href=url;a.download=d.name||no+".pdf";document.body.appendChild(a);a.click();a.remove()}
-  }).catch(function(e){alert(e.message)});
+
+/* ---------- PDF ডাউনলোড / প্রিন্ট ---------- */
+function saveFile(d,print,no){
+  var bin=atob(d.b64),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  var url=URL.createObjectURL(new Blob([u],{type:"application/pdf"}));
+  if(print){var f=document.createElement("iframe");f.style.display="none";f.src=url;f.onload=function(){try{f.contentWindow.focus();f.contentWindow.print()}catch(e){window.open(url)}};document.body.appendChild(f);setTimeout(function(){f.remove()},120000)}
+  else{var a=document.createElement("a");a.href=url;a.download=d.name||(no||"file")+".pdf";document.body.appendChild(a);a.click();a.remove()}
 }
+function pdf(no,print,btn){
+  var t=btn&&btn.textContent;if(btn){btn.disabled=true;btn.textContent="অপেক্ষা করুন..."}
+  call("pdf",{no:no}).then(function(d){saveFile(d,print,no)}).catch(function(e){alert(e.message)}).then(function(){if(btn){btn.disabled=false;btn.textContent=t}});
+}
+
 /* ---------- ইতিহাস ---------- */
 function his(){
   var r=$("v-his");
-  if(!r.firstChild)r.innerHTML='<div class="card"><h2>রশিদ / ভাউচারের ইতিহাস</h2><div class="row2"><input id="hq" placeholder="🔎 নম্বর, নাম, Member ID, খাত"><select id="hk"><option value="all">সব</option><option value="income">আয়</option><option value="expense">ব্যয়</option></select></div><div id="hl"></div></div>';
-  $("hq").oninput=$("hk").onchange=function(){clearTimeout(his.t);his.t=setTimeout(his,350)};
+  if(!r.firstChild){
+    r.innerHTML='<div class="card"><h2>রশিদ / ভাউচারের ইতিহাস</h2><div class="row2"><input id="hq" placeholder="🔎 নম্বর, নাম, Member ID, খাত"><select id="hk"><option value="all">সব</option><option value="income">আয়</option><option value="expense">ব্যয়</option></select></div><div id="hl"></div></div>';
+    $("hq").oninput=$("hk").onchange=function(){clearTimeout(his.t);his.t=setTimeout(his,350)};
+  }
   $("hl").innerHTML="লোড হচ্ছে...";
-  call("history",{q:$("hq").value,kind:$("hk").value}).then(function(L){
+  call("history",{q:$("hq").value,kind:$("hk").value},true).then(function(L){
     $("hl").innerHTML=L.map(function(x){return '<div class="it"><span class="rt">'+money(x.total)+'</span><b>'+H(x.no)+'</b> <span class="bd '+H(x.status)+'">'+
     (x.status==="PAID"?'সক্রিয়':'বাতিল')+'</span><br><small>'+H(x.date)+' • '+H(x.who)+(x.memberId?' ('+H(x.memberId)+')':'')+' • '+H(x.cats.join(", "))+'</small><br>'+
-    '<button class="btn s" onclick="pdf(\''+x.no+'\',0)">⬇ PDF</button><button class="btn o s" onclick="pdf(\''+x.no+'\',1)">🖨 প্রিন্ট</button>'+
-    (x.status==="PAID"&&ME.role==="Admin"?'<button class="btn r s" onclick="cancelIt(\''+x.no+'\')">বাতিল</button>':'')+'</div>'}).join("")||"কিছু পাওয়া যায়নি।";
+    '<button class="btn s" data-act="pdf" data-no="'+H(x.no)+'">⬇ PDF</button><button class="btn o s" data-act="print" data-no="'+H(x.no)+'">🖨 প্রিন্ট</button>'+
+    (x.status==="PAID"&&ME.role==="Admin"?'<button class="btn r s" data-act="cancel" data-no="'+H(x.no)+'">বাতিল</button>':'')+'</div>'}).join("")||"কিছু পাওয়া যায়নি।";
   }).catch(function(e){$("hl").innerHTML='<div class="msg err">'+H(e.message)+'</div>'});
 }
 function cancelIt(no){var r=prompt(no+" বাতিলের কারণ লিখুন (আবশ্যক):");if(!r||!r.trim())return;
   call("cancel",{no:no,reason:r}).then(function(){his()}).catch(function(e){alert(e.message)})}
-/* ---------- রিপোর্ট (CSV) ---------- */
-var RP=null;
+
+/* ---------- রিপোর্ট: ১০টি অংশ, টিক দিয়ে বাছুন ---------- */
+var SECS=[["sum","১. সারসংক্ষেপ (Summary)"],["month","২. মাসভিত্তিক আয়-ব্যয় (Month-wise)"],["icat","৩. আয়ের খাতভিত্তিক বিবরণ (Income by Category)"],
+["ecat","৪. ব্যয়ের খাতভিত্তিক বিবরণ (Expense by Category)"],["pay","৫. পেমেন্ট মাধ্যম (Payment Method)"],["fee","৬. সদস্যদের মাসিক চাঁদা (Subscription)"],
+["ilist","৭. আয়ের বিস্তারিত তালিকা"],["elist","৮. ব্যয়ের বিস্তারিত তালিকা"],["mem","৯. শুধু সদস্য (Members Only)"],["non","১০. শুধু নন-মেম্বর (Non-Members Only)"]];
 function repInit(){
   var r=$("v-rep");if(r.firstChild)return;var y=new Date().getFullYear();
   r.innerHTML='<div class="card"><h2>রিপোর্ট</h2><div class="row2"><div><label>শুরু</label><input id="rf" type="date" value="'+y+'-01-01"></div><div><label>শেষ</label><input id="rt" type="date" value="'+today()+'"></div></div>'+
   '<button class="btn o s" data-r="d">আজ</button><button class="btn o s" data-r="m">এই মাস</button><button class="btn o s" data-r="y">এই বছর</button>'+
-  '<label>সদস্য ধরন (আয়ের জন্য)</label><select id="rm"><option value="">সব</option><option value="m">শুধু সদস্য</option><option value="n">শুধু নন-মেম্বার</option></select><button class="btn" id="rg">দেখান</button><div id="ro"></div></div>';
+  '<label style="margin-top:14px">যে তথ্য দেখতে চান, বাক্সে টিক দিন</label>'+
+  SECS.map(function(s){return '<label class="rb'+(s[0]==="sum"?' on':'')+'"><input type="checkbox" value="'+s[0]+'"'+(s[0]==="sum"?' checked':'')+'><span>'+H(s[1])+'<small id="c-'+s[0]+'" style="color:#6B7280"></small></span></label>'}).join("")+
+  '<button class="btn o s" data-r="all">সব বাছাই</button><button class="btn o s" data-r="none">সব বাদ</button>'+
+  '<div class="rbtn"><button class="btn" id="rg">দেখান</button><button class="btn o" id="rpd">⬇ PDF ডাউনলোড</button></div><div class="msg" id="rmsg"></div><div id="ro"></div></div>';
+  r.addEventListener("change",function(e){var l=e.target.closest(".rb");if(l)l.classList.toggle("on",e.target.checked)});
   r.addEventListener("click",function(e){var b=e.target.closest("[data-r]");if(!b)return;var t=today(),k=b.getAttribute("data-r");
+    if(k==="all"||k==="none"){r.querySelectorAll(".rb input").forEach(function(c){c.checked=k==="all";c.closest(".rb").classList.toggle("on",c.checked)});return}
     $("rt").value=t;$("rf").value=k==="d"?t:k==="m"?t.slice(0,8)+"01":t.slice(0,4)+"-01-01"});
-  $("rg").onclick=function(){$("ro").innerHTML="লোড হচ্ছে...";call("report",{from:$("rf").value,to:$("rt").value}).then(function(d){
-    var f=$("rm").value;d.inc=d.inc.filter(function(x){return !f||(f==="m"?x.memberId:!x.memberId)});RP=d;
-    var sm=function(a){return a.reduce(function(s,x){return s+x.amount},0)},grp=function(a){var o={};a.forEach(function(x){o[x.category]=(o[x.category]||0)+x.amount});return '<table>'+Object.keys(o).map(function(k){return '<tr><td>'+H(k)+'</td><td>'+money(o[k])+'</td></tr>'}).join("")+'</table>'};
-    $("ro").innerHTML='<div class="tiles" style="margin-top:12px"><div class="tile"><b>'+money(sm(d.inc))+'</b><span>আয়</span></div><div class="tile"><b>'+money(sm(d.exp))+'</b><span>ব্যয়</span></div></div><h3>আয় (খাতভিত্তিক)</h3>'+grp(d.inc)+'<h3>ব্যয় (খাতভিত্তিক)</h3>'+grp(d.exp)+
-    '<button class="btn s" onclick="csv(\'inc\')">⬇ আয় CSV</button><button class="btn s" onclick="csv(\'exp\')">⬇ ব্যয় CSV</button>';
-  }).catch(function(e){$("ro").innerHTML='<div class="msg err">'+H(e.message)+'</div>'})};
+  $("rg").onclick=function(){repShow()};
+  $("rpd").onclick=function(){repPdf()};
+}
+function repArgs(){
+  var m=$("rmsg"),from=$("rf").value,to=$("rt").value,secs=[].map.call($("v-rep").querySelectorAll(".rb input:checked"),function(c){return c.value});
+  var err=!from||!to?"শুরু ও শেষ তারিখ দিন।":from>to?"শুরুর তারিখ শেষের তারিখের আগে হতে হবে।":!secs.length?"কমপক্ষে একটি তথ্যের বাক্সে টিক দিন।":"";
+  if(err){m.className="msg err";m.textContent=err;return null}
+  m.className="msg";m.textContent="";return {from:from,to:to,sections:secs};
+}
+function repShow(){
+  var a=repArgs();if(!a)return;var btn=$("rg");btn.disabled=true;$("ro").innerHTML="<p>লোড হচ্ছে...</p>";
+  call("report",a,true).then(function(d){
+    RP=d;var c=d.counts||{};
+    $("c-ilist").textContent=" ("+bn(c.ilist||0)+" টি লাইন)";$("c-elist").textContent=" ("+bn(c.elist||0)+" টি লাইন)";
+    $("c-mem").textContent=" ("+bn(c.memPeople||0)+" জন)";$("c-non").textContent=" ("+bn(c.nonPeople||0)+" জন)";
+    $("ro").innerHTML='<div class="inner">'+d.html+'<button class="btn s" data-act="csv" data-k="inc">⬇ আয় CSV</button><button class="btn s" data-act="csv" data-k="exp">⬇ ব্যয় CSV</button></div>';
+  }).catch(function(e){$("ro").innerHTML='<div class="msg err">'+H(e.message)+'</div>'}).then(function(){btn.disabled=false});
+}
+function repPdf(){
+  var a=repArgs();if(!a)return;var btn=$("rpd"),t=btn.textContent;btn.disabled=true;btn.textContent="PDF তৈরি হচ্ছে...";
+  call("reportPdf",a).then(function(d){saveFile(d,false,"report")}).catch(function(e){var m=$("rmsg");m.className="msg err";m.textContent=e.message}).then(function(){btn.disabled=false;btn.textContent=t});
 }
 function csv(k){
-  var inc=k==="inc",cols=inc?["no","date","name","memberId","category","forWhat","amount","method"]:["no","date","paidTo","category","desc","amount","method"];
+  if(!RP)return;var inc=k==="inc",cols=inc?["no","date","name","memberId","category","forWhat","amount","method"]:["no","date","paidTo","category","desc","amount","method"];
   var rows=[cols].concat(RP[k].map(function(x){return cols.map(function(c){return x[c]})}));
   var t="\uFEFF"+rows.map(function(r){return r.map(function(c){return '"'+String(c==null?"":c).replace(/"/g,'""')+'"'}).join(",")}).join("\n");
   var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv;charset=utf-8"}));a.download="PDSYO-"+(inc?"income":"expense")+".csv";document.body.appendChild(a);a.click();a.remove();
 }
+
+/* ---------- সব বাটনের ক্লিক এক জায়গায় ---------- */
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-act]");if(!b)return;var act=b.getAttribute("data-act"),no=b.getAttribute("data-no");
+  if(act==="pdf")pdf(no,0,b);
+  else if(act==="print")pdf(no,1,b);
+  else if(act==="cancel")cancelIt(no);
+  else if(act==="ne"){newForm(b.getAttribute("data-kind"));window.scrollTo(0,0)}
+  else if(act==="csv")csv(b.getAttribute("data-k"));
+  else if(act==="retry")start();
+  else if(act==="rs"){
+    var m=$("rsm");b.disabled=true;m.className="msg ok";m.textContent="হালনাগাদ হচ্ছে...";
+    call("refreshSheets").then(function(){m.textContent="✅ শিট হালনাগাদ হয়েছে।";return call("init",{},true)}).then(function(d){M=d.meta;LD=d.dashboard;LDt=Date.now()})
+    .catch(function(er){m.className="msg err";m.textContent=er.message}).then(function(){b.disabled=false});
+  }
+});
+if(LS("asn"))start();
 </script>
 <script src="https://accounts.google.com/gsi/client" async defer onload="initGsi()"></script>
 </body></html>
