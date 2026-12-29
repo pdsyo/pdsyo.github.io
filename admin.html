@@ -464,18 +464,20 @@ function dlDate(){return '<label>যোগদানের তারিখ</label
   '<div class="dyb hide"><input class="dy" type="number" placeholder="সাল (যেমন 2026)"></div><div class="ddb hide"><input class="dd" type="date"></div><div class="drb hide row2"><input class="d1" type="date"><input class="d2" type="date"></div>'}
 function dlSec(k,t){
   var f="";
-  if(k==="members")f=dlDate()+'<label>স্ট্যাটাস (একাধিক বাছা যাবে)</label>'+chp("status",STS,["Active"],1,STS.map(function(x){return STB[x]}));
+  if(k==="members")f=dlDate()+'<label>PDF-এ কোন কোন কলাম (Excel-এ সব থাকে)</label>'+chp("cols",DCOLS.map(function(x){return x[0]}),dlCols(),1,DCOLS.map(function(x){return x[1]}))+'<label>স্ট্যাটাস (একাধিক বাছা যাবে)</label>'+chp("status",STS,["Active"],1,STS.map(function(x){return STB[x]}));
   if(k==="blood")f='<label>ব্লাড গ্রুপ (কিছু না বাছলে সব)</label>'+chp("groups",BLD,[],1)+'<label>রক্তদানের যোগ্যতা</label>'+chp("elig",["all","eligible"],["all"],0,["সব","শুধু যোগ্য"])+
     '<label>সাজানো</label>'+chp("sort",["group","id"],["group"],0,["ব্লাড গ্রুপের ক্রমে","ID ক্রমে"])+dlDate();
   if(k==="committee")f='<label>পদবী (কিছু না বাছলে সব)</label><div class="cpos">'+chp("positions",(DLM.positions||[]),[],1)+'</div>'+
     (DLM.hasYear?'<label>কমিটির সাল</label>'+chp("year",[""].concat(DLM.years),[""],0,["সব"].concat(DLM.years)):'<div class="sm2">কমিটির সাল ফিল্টার চাইলে Website শিটের Committee ট্যাবে "Committee Year" কলাম যোগ করুন।</div>');
-  var land=k==="members";
+  var land=false;
   return '<div class="card dls" data-k="'+k+'"><h2 data-act="dlt" style="cursor:pointer">'+t+' <small style="float:right;color:#6B7280">▾</small></h2><div class="dlb hide">'+f+
   '<label>পাতার দিক (PDF)</label>'+chp("orient",["port","land"],[land?"land":"port"],0,["সোজা","আড়াআড়ি"])+
   '<label>তালিকার শেষে সই (যাদের টিক, তাদের ঘর আসবে)</label>'+ADLR.map(function(r,i){return '<label class="chk" style="margin-top:6px"><input type="checkbox" class="sg" value="'+r+'" '+(dlSig(r)?'checked':'')+'> '+r+'</label>'}).join("")+
   '<div class="rbtn"><button class="btn o" data-act="dlv" data-k="'+k+'">দেখান</button><button class="btn" data-act="dlp" data-k="'+k+'">⬇ PDF</button><button class="btn" data-act="dlx" data-k="'+k+'">⬇ Excel</button></div>'+
   '<div class="msg"></div><div class="dlo"></div></div></div>';
 }
+var DCOLS=[["id","Member ID"],["name","নাম"],["father","পিতার নাম"],["mother","মাতার নাম"],["mobile","মোবাইল"],["blood","রক্ত"],["pos","পদবী"],["addr","ঠিকানা"],["joined","যোগদান"]];
+function dlCols(){var v=LS("dlcols");if(v){try{var a=JSON.parse(v);if(a&&a.length)return a}catch(e){}}return["id","name","father","mother","blood","addr"]}
 var ADLR=["সভাপতি","সাধারণ সম্পাদক","সাংগঠনিক সম্পাদক","কোষাধ্যক্ষ"];
 function dlSig(r){var v=LS("dlsig");if(v===null)return true;try{return JSON.parse(v).indexOf(r)>-1}catch(e){return true}}
 function dlInit(){
@@ -489,7 +491,8 @@ function dlInit(){
 function dlF(k){
   var r=document.querySelector('.dls[data-k="'+k+'"]'),g={};
   r.querySelectorAll(".chips").forEach(function(c){var on=[].filter.call(c.children,function(x){return x.classList.contains("on")}).map(function(x){return x.getAttribute("data-v")});g[c.getAttribute("data-g")]=c.hasAttribute("data-multi")?on:(on[0]||"")});
-  var f={status:g.status,groups:g.groups,positions:g.positions,elig:g.elig,sort:g.sort,year:g.year,landscape:g.orient==="land"};
+  var f={status:g.status,groups:g.groups,positions:g.positions,elig:g.elig,sort:g.sort,year:g.year,cols:g.cols,landscape:g.orient==="land"};
+  if(k==="members"){if(!f.cols||!f.cols.length)f.cols=dlCols();else try{LS("dlcols",JSON.stringify(f.cols))}catch(e){}}
   var q=function(s){var e=r.querySelector(s);return e?e.value:""};
   if(g.dm==="year"&&q(".dy")){f.from=q(".dy")+"-01-01";f.to=q(".dy")+"-12-31"}
   else if(g.dm==="day"){f.from=f.to=q(".dd")}
