@@ -34,7 +34,7 @@ input,select{width:100%;padding:10px;border:1px solid #D1D5DB;border-radius:8px;
 .rb{display:flex;align-items:center;gap:12px;border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin:8px 0 0;background:#fff;font-weight:400;font-size:14px;color:var(--ink);cursor:pointer}
 .rb input{width:22px;height:22px;flex:none;margin:0;padding:0}.rb.on{border-color:var(--g2);background:#F0F7F3}
 .rbtn{display:flex;gap:8px;margin-top:14px}.rbtn .btn{flex:1;margin:0}
-.tabbar button{padding:8px 0;font-size:10px}.tabbar button span{font-size:19px}
+.tabbar{overflow-x:auto}.tabbar button{flex:1 0 auto;min-width:58px;padding:8px 6px;font-size:10px;white-space:nowrap}.sm2{font-size:12px;color:#6B7280;margin-top:8px}.tabbar button span{font-size:19px}
 textarea{width:100%;padding:10px;border:1px solid #D1D5DB;border-radius:8px;font:inherit;font-size:16px}
 .sect{margin:16px 0 0;padding-top:8px;border-top:1px solid var(--bd);font-size:12px;font-weight:700;color:var(--g2)}
 .mid{background:#F0F7F3;border-radius:8px;padding:9px 10px;font-size:14px}
@@ -52,15 +52,15 @@ input:disabled{background:#F3F4F6;color:#6B7280}
 <main>
 <div id="login" class="card"><h2>অ্যাডমিন লগইন</h2><p>শুধু অনুমোদিত Admin-এর Gmail দিয়ে লগইন করুন।</p><div id="gbtn"></div><div class="msg" id="lmsg"></div></div>
 <div id="app" class="hide">
-<div id="v-dash"></div><div id="v-inc" class="hide"></div><div id="v-exp" class="hide"></div><div id="v-mem" class="hide"></div><div id="v-his" class="hide"></div><div id="v-rep" class="hide"></div>
+<div id="v-dash"></div><div id="v-inc" class="hide"></div><div id="v-exp" class="hide"></div><div id="v-mem" class="hide"></div><div id="v-his" class="hide"></div><div id="v-rep" class="hide"></div><div id="v-dl" class="hide"></div>
 </div></main>
 <datalist id="ml"></datalist>
 <nav class="tabbar hide" id="tabs">
-<button data-v="dash" class="on"><span>🏠</span>ড্যাশবোর্ড</button><button data-v="inc"><span>➕</span>আয়</button><button data-v="exp"><span>➖</span>ব্যয়</button><button data-v="mem"><span>👥</span>সদস্য</button><button data-v="his"><span>🧾</span>ইতিহাস</button><button data-v="rep"><span>📊</span>রিপোর্ট</button>
+<button data-v="dash" class="on"><span>🏠</span>ড্যাশবোর্ড</button><button data-v="inc"><span>➕</span>আয়</button><button data-v="exp"><span>➖</span>ব্যয়</button><button data-v="mem"><span>👥</span>সদস্য</button><button data-v="his"><span>🧾</span>ইতিহাস</button><button data-v="rep"><span>📊</span>রিপোর্ট</button><button data-v="dl"><span>⬇️</span>ডাউনলোড</button>
 </nav>
 <script>
 /* আপনার বর্তমান admin.html-এর API লিংকটি নিচের উদ্ধৃতি চিহ্নের ভেতরে বসান */
-var API="https://script.google.com/macros/s/AKfycbxvj8OCzsjp8uuVoUNBRSuZYKYekjgaEqBrk060s3q49CcVJMyG8R7b4FC_zpcWo8Oq3w/exec";
+var API="https://docs.google.com/spreadsheets/d/17JZ6TcNST5HJ3r2Fs8S9JZq6TV-Oa3cCptgWE7iIQ2s/edit?gid=1178635728#gid=1178635728";
 var CID="917910880403-vl566rr30mml0s17vop80cjeqikc1eij.apps.googleusercontent.com";
 var $=function(i){return document.getElementById(i)};
 var H=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
@@ -81,7 +81,7 @@ function call(action,extra,read){
   return run(1);
 }
 function out(m){
-  LS("asn",null);LS("adash",null);LS("amem",null);MEM=null;ME=null;M=null;LD=null;
+  LS("asn",null);LS("adash",null);LS("amem",null);MEM=null;DLM=null;ME=null;M=null;LD=null;
   $("app").classList.add("hide");$("tabs").classList.add("hide");$("out").classList.add("hide");$("who").textContent="";$("login").classList.remove("hide");
   if(m){var e=$("lmsg");e.className="msg err";e.textContent=m}
 }
@@ -117,9 +117,9 @@ function go(v,np){
   if(!M)return;
   if(!np&&v!==cur){try{history.pushState({v:v},"")}catch(e){}}
   cur=v;
-  ["dash","inc","exp","mem","his","rep"].forEach(function(k){$("v-"+k).classList.toggle("hide",k!==v)});
+  ["dash","inc","exp","mem","his","rep","dl"].forEach(function(k){$("v-"+k).classList.toggle("hide",k!==v)});
   document.querySelectorAll("#tabs button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-v")===v)});
-  if(v==="dash")dash();if(v==="his")his();if(v==="mem")memInit();if(v==="rep")repInit();window.scrollTo(0,0);
+  if(v==="dash")dash();if(v==="his")his();if(v==="mem")memInit();if(v==="dl")dlInit();if(v==="rep")repInit();window.scrollTo(0,0);
 }
 window.addEventListener("popstate",function(e){var s=e.state;if(ME&&s&&s.v){go(s.v,true);if(s.v==="mem"&&s.f)memForm(s.f==="new"?"":s.f,true)}});
 $("tabs").onclick=function(e){var b=e.target.closest("button");if(b)go(b.getAttribute("data-v"))};
@@ -247,7 +247,7 @@ function save(root,kind){
 /* ---------- PDF ডাউনলোড / প্রিন্ট ---------- */
 function saveFile(d,print,no){
   var bin=atob(d.b64),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
-  var url=URL.createObjectURL(new Blob([u],{type:"application/pdf"}));
+  var url=URL.createObjectURL(new Blob([u],{type:d.mime||"application/pdf"}));
   if(print){var f=document.createElement("iframe");f.style.display="none";f.src=url;f.onload=function(){try{f.contentWindow.focus();f.contentWindow.print()}catch(e){window.open(url)}};document.body.appendChild(f);setTimeout(function(){f.remove()},120000)}
   else{var a=document.createElement("a");a.href=url;a.download=d.name||(no||"file")+".pdf";document.body.appendChild(a);a.click();a.remove()}
 }
@@ -456,6 +456,69 @@ document.addEventListener("click",function(e){var c=e.target.closest("#m-form .c
 document.addEventListener("input",function(e){var t=e.target;if(!t.closest||!t.closest("#m-form"))return;
   if(t.id==="f-dob")ageUi();if(t.id==="f-same"||/^f-(village|upazila|district)$/.test(t.id))syncAddr()});
 document.addEventListener("change",function(e){var t=e.target;if(t.id==="f-same"){if(!t.checked)["pvillage","pupazila","pdistrict"].forEach(function(k){$("f-"+k).value=""});syncAddr()}else if(t.id==="f-dob")ageUi()});
+
+/* ---------- ডাউনলোড কেন্দ্র ---------- */
+var DLM=null,DLS=[["members","১. সংগঠনের সদস্য"],["blood","২. ব্লাড গ্রুপ সদস্য"],["committee","৩. কার্যনির্বাহী কমিটি"]];
+function chp(g,arr,on,multi,lbl){return '<div class="chips" data-g="'+g+'"'+(multi?' data-multi="1"':'')+'>'+arr.map(function(v,i){return '<button type="button" class="c'+(on.indexOf(v)>-1?' on':'')+'" data-v="'+H(v)+'">'+H(lbl?lbl[i]:v)+'</button>'}).join("")+'</div>'}
+function dlDate(){return '<label>যোগদানের তারিখ</label>'+chp("dm",["all","year","day","range"],["all"],0,["সব সময়","সাল","একদিন","থেকে–পর্যন্ত"])+
+  '<div class="dyb hide"><input class="dy" type="number" placeholder="সাল (যেমন 2026)"></div><div class="ddb hide"><input class="dd" type="date"></div><div class="drb hide row2"><input class="d1" type="date"><input class="d2" type="date"></div>'}
+function dlSec(k,t){
+  var f="";
+  if(k==="members")f=dlDate()+'<label>স্ট্যাটাস (একাধিক বাছা যাবে)</label>'+chp("status",STS,["Active"],1,STS.map(function(x){return STB[x]}));
+  if(k==="blood")f='<label>ব্লাড গ্রুপ (কিছু না বাছলে সব)</label>'+chp("groups",BLD,[],1)+'<label>রক্তদানের যোগ্যতা</label>'+chp("elig",["all","eligible"],["all"],0,["সব","শুধু যোগ্য"])+
+    '<label>সাজানো</label>'+chp("sort",["group","id"],["group"],0,["ব্লাড গ্রুপের ক্রমে","ID ক্রমে"])+dlDate();
+  if(k==="committee")f='<label>পদবী (কিছু না বাছলে সব)</label><div class="cpos">'+chp("positions",(DLM.positions||[]),[],1)+'</div>'+
+    (DLM.hasYear?'<label>কমিটির সাল</label>'+chp("year",[""].concat(DLM.years),[""],0,["সব"].concat(DLM.years)):'<div class="sm2">কমিটির সাল ফিল্টার চাইলে Website শিটের Committee ট্যাবে "Committee Year" কলাম যোগ করুন।</div>');
+  var land=k==="members";
+  return '<div class="card dls" data-k="'+k+'"><h2 data-act="dlt" style="cursor:pointer">'+t+' <small style="float:right;color:#6B7280">▾</small></h2><div class="dlb hide">'+f+
+  '<label>পাতার দিক (PDF)</label>'+chp("orient",["port","land"],[land?"land":"port"],0,["সোজা","আড়াআড়ি"])+
+  '<label>তালিকার শেষে সই (যাদের টিক, তাদের ঘর আসবে)</label>'+ADLR.map(function(r,i){return '<label class="chk" style="margin-top:6px"><input type="checkbox" class="sg" value="'+r+'" '+(dlSig(r)?'checked':'')+'> '+r+'</label>'}).join("")+
+  '<div class="rbtn"><button class="btn o" data-act="dlv" data-k="'+k+'">দেখান</button><button class="btn" data-act="dlp" data-k="'+k+'">⬇ PDF</button><button class="btn" data-act="dlx" data-k="'+k+'">⬇ Excel</button></div>'+
+  '<div class="msg"></div><div class="dlo"></div></div></div>';
+}
+var ADLR=["সভাপতি","সাধারণ সম্পাদক","সাংগঠনিক সম্পাদক","কোষাধ্যক্ষ"];
+function dlSig(r){var v=LS("dlsig");if(v===null)return true;try{return JSON.parse(v).indexOf(r)>-1}catch(e){return true}}
+function dlInit(){
+  var r=$("v-dl");if(r.firstChild)return;
+  r.innerHTML='<div class="card"><h2>ডাউনলোড কেন্দ্র</h2><small style="color:#6B7280">যে তালিকা চান তার ঘরে চাপ দিয়ে ফিল্টার বেছে নিন। ব্যক্তিগত তথ্য থাকায় শুধু Admin পারবেন।</small>'+
+  '<label class="chk"><input type="checkbox" id="dlwm"> মাঝখানে হালকা লোগো (ওয়াটারমার্ক, পরীক্ষামূলক)</label></div><div id="dls"><div class="card">লোড হচ্ছে...</div></div>';
+  if(!isAdm()){$("dls").innerHTML='<div class="msg err">শুধু Admin এই ট্যাব ব্যবহার করতে পারবেন।</div>';return}
+  call("dlMeta",{},true).then(function(m){DLM=m;$("dls").innerHTML=DLS.map(function(s){return dlSec(s[0],s[1])}).join("")})
+  .catch(function(e){DLM={positions:[],years:[],hasYear:false};$("dls").innerHTML='<div class="msg err">'+H(e.message)+'</div>'+DLS.map(function(s){return dlSec(s[0],s[1])}).join("")});
+}
+function dlF(k){
+  var r=document.querySelector('.dls[data-k="'+k+'"]'),g={};
+  r.querySelectorAll(".chips").forEach(function(c){var on=[].filter.call(c.children,function(x){return x.classList.contains("on")}).map(function(x){return x.getAttribute("data-v")});g[c.getAttribute("data-g")]=c.hasAttribute("data-multi")?on:(on[0]||"")});
+  var f={status:g.status,groups:g.groups,positions:g.positions,elig:g.elig,sort:g.sort,year:g.year,landscape:g.orient==="land"};
+  var q=function(s){var e=r.querySelector(s);return e?e.value:""};
+  if(g.dm==="year"&&q(".dy")){f.from=q(".dy")+"-01-01";f.to=q(".dy")+"-12-31"}
+  else if(g.dm==="day"){f.from=f.to=q(".dd")}
+  else if(g.dm==="range"){f.from=q(".d1");f.to=q(".d2")}
+  f.sign=[].map.call(r.querySelectorAll(".sg:checked"),function(c){return c.value});
+  try{LS("dlsig",JSON.stringify(f.sign))}catch(e){}
+  f.watermark=$("dlwm").checked;
+  return f;
+}
+function dlGo(act,k,b){
+  var r=document.querySelector('.dls[data-k="'+k+'"]'),m=r.querySelector(".msg"),o=r.querySelector(".dlo"),f=dlF(k),t=b.textContent;
+  if(f.from&&f.to&&f.from>f.to){m.className="msg err";m.textContent="শুরুর তারিখ শেষের তারিখের আগে হতে হবে।";return}
+  if(k==="members"&&(!f.status||!f.status.length))f.status=["Active"];
+  b.disabled=true;b.textContent="অপেক্ষা করুন...";m.className="msg ok";m.textContent=act==="dlv"?"লোড হচ্ছে...":"ফাইল তৈরি হচ্ছে (ছবি বা লোগো থাকলে একটু সময় লাগে)...";
+  call(act==="dlv"?"dlView":act==="dlp"?"dlPdf":"dlXlsx",{kind:k,filter:f}).then(function(d){
+    if(act==="dlv"){o.innerHTML='<div class="inner" style="border-top:2px solid #0B3D2E;margin-top:12px;padding-top:6px">'+d.html+'</div>';m.className="msg ok";m.textContent="মোট "+bn(d.count)+" টি।"}
+    else{saveFile(d,false,k);m.className="msg ok";m.textContent="✅ ডাউনলোড শুরু হয়েছে ("+bn(d.count)+" টি)।"}
+  }).catch(function(e){m.className="msg err";m.textContent=e.message}).then(function(){b.disabled=false;b.textContent=t});
+}
+document.addEventListener("click",function(e){
+  var c=e.target.closest(".dls .chips .c");
+  if(c){var box=c.parentNode;
+    if(box.hasAttribute("data-multi"))c.classList.toggle("on");
+    else{[].forEach.call(box.children,function(x){x.classList.toggle("on",x===c)});
+      if(box.getAttribute("data-g")==="dm"){var r=box.closest(".dls"),v=c.getAttribute("data-v");
+        r.querySelector(".dyb").classList.toggle("hide",v!=="year");r.querySelector(".ddb").classList.toggle("hide",v!=="day");r.querySelector(".drb").classList.toggle("hide",v!=="range")}}}
+  var h=e.target.closest('[data-act="dlt"]');if(h)h.parentNode.querySelector(".dlb").classList.toggle("hide");
+  var b=e.target.closest('[data-act="dlv"],[data-act="dlp"],[data-act="dlx"]');if(b)dlGo(b.getAttribute("data-act"),b.getAttribute("data-k"),b);
+});
 
 /* ---------- সব বাটনের ক্লিক এক জায়গায় ---------- */
 document.addEventListener("click",function(e){
