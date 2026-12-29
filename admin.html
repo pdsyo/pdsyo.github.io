@@ -60,7 +60,7 @@ input:disabled{background:#F3F4F6;color:#6B7280}
 </nav>
 <script>
 /* আপনার বর্তমান admin.html-এর API লিংকটি নিচের উদ্ধৃতি চিহ্নের ভেতরে বসান */
-var API="https://script.google.com/macros/s/AKfycbxhbkg8hDvw9roVzcs-HG0_TxRY37kA9U8-ylHu9aOou7pPM6ARNqY8sYWbPu-Ei5Qy/exec";
+var API="PASTE_ACCOUNT_WEBAPP_URL_HERE";
 var CID="917910880403-vl566rr30mml0s17vop80cjeqikc1eij.apps.googleusercontent.com";
 var $=function(i){return document.getElementById(i)};
 var H=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
@@ -285,7 +285,7 @@ function repInit(){
   '<label style="margin-top:14px">যে তথ্য দেখতে চান, বাক্সে টিক দিন</label>'+
   SECS.map(function(s){return '<label class="rb'+(s[0]==="sum"?' on':'')+'"><input type="checkbox" value="'+s[0]+'"'+(s[0]==="sum"?' checked':'')+'><span>'+H(s[1])+'<small id="c-'+s[0]+'" style="color:#6B7280"></small></span></label>'}).join("")+
   '<button class="btn o s" data-r="all">সব বাছাই</button><button class="btn o s" data-r="none">সব বাদ</button>'+
-  '<div class="rbtn"><button class="btn" id="rg">দেখান</button><button class="btn o" id="rpd">⬇ PDF ডাউনলোড</button></div><div class="msg" id="rmsg"></div><div id="ro"></div></div>';
+  '<label class="chk"><input type="checkbox" id="rwm"> মাঝখানে হালকা লোগো (ওয়াটারমার্ক, PDF-এ)</label><div class="rbtn"><button class="btn" id="rg">দেখান</button><button class="btn o" id="rpd">⬇ PDF ডাউনলোড</button></div><div class="msg" id="rmsg"></div><div id="ro"></div></div>';
   r.addEventListener("change",function(e){var l=e.target.closest(".rb");if(l)l.classList.toggle("on",e.target.checked)});
   r.addEventListener("click",function(e){var b=e.target.closest("[data-r]");if(!b)return;var t=today(),k=b.getAttribute("data-r");
     if(k==="all"||k==="none"){r.querySelectorAll(".rb input").forEach(function(c){c.checked=k==="all";c.closest(".rb").classList.toggle("on",c.checked)});return}
@@ -297,7 +297,7 @@ function repArgs(){
   var m=$("rmsg"),from=$("rf").value,to=$("rt").value,secs=[].map.call($("v-rep").querySelectorAll(".rb input:checked"),function(c){return c.value});
   var err=!from||!to?"শুরু ও শেষ তারিখ দিন।":from>to?"শুরুর তারিখ শেষের তারিখের আগে হতে হবে।":!secs.length?"কমপক্ষে একটি তথ্যের বাক্সে টিক দিন।":"";
   if(err){m.className="msg err";m.textContent=err;return null}
-  m.className="msg";m.textContent="";return {from:from,to:to,sections:secs};
+  m.className="msg";m.textContent="";return {from:from,to:to,sections:secs,watermark:!!($("rwm")&&$("rwm").checked)};
 }
 function repShow(){
   var a=repArgs();if(!a)return;var btn=$("rg");btn.disabled=true;$("ro").innerHTML="<p>লোড হচ্ছে...</p>";
@@ -506,7 +506,7 @@ function dlGo(act,k,b){
   b.disabled=true;b.textContent="অপেক্ষা করুন...";m.className="msg ok";m.textContent=act==="dlv"?"লোড হচ্ছে...":"ফাইল তৈরি হচ্ছে (ছবি বা লোগো থাকলে একটু সময় লাগে)...";
   call(act==="dlv"?"dlView":act==="dlp"?"dlPdf":"dlXlsx",{kind:k,filter:f}).then(function(d){
     if(act==="dlv"){o.innerHTML='<div class="inner" style="border-top:2px solid #0B3D2E;margin-top:12px;padding-top:6px">'+d.html+'</div>';m.className="msg ok";m.textContent="মোট "+bn(d.count)+" টি।"}
-    else{saveFile(d,false,k);m.className="msg ok";m.textContent="✅ ডাউনলোড শুরু হয়েছে ("+bn(d.count)+" টি)।"}
+    else{saveFile(d,false,k);m.className="msg ok";m.textContent="✅ ডাউনলোড শুরু হয়েছে ("+bn(d.count)+" টি)।"+(d.note?" ⚠ "+d.note:"")}
   }).catch(function(e){m.className="msg err";m.textContent=e.message}).then(function(){b.disabled=false;b.textContent=t});
 }
 document.addEventListener("click",function(e){
