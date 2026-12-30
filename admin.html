@@ -255,6 +255,7 @@ function printDoc(w,d,rpp){
   '*{-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
   'body,td,th,p,div,span,b{font-family:'+K+' !important}'+
   '.fh,.fh *{font-family:'+N+' !important;font-weight:bold !important}'+
+  'span.en{font-family:Arial,Helvetica,"Liberation Sans",Roboto,sans-serif !important}'+
   '.wm{position:fixed !important;top:50% !important;left:50% !important;width:auto !important;transform:translate(-50%,-50%);z-index:0}'+
   'tr{page-break-inside:avoid}thead{display:table-header-group}'+
   '.np{position:sticky;top:0;background:#0B3D2E;color:#fff;padding:8px;text-align:center;font:14px sans-serif;z-index:9}.np button{font-size:15px;padding:6px 14px;margin:0 4px;border-radius:6px;border:0}'+
@@ -264,6 +265,8 @@ function printDoc(w,d,rpp){
   w.document.open();w.document.write(h);w.document.close();
   var go=function(){
     try{[].forEach.call(w.document.querySelectorAll("table"),function(t){var r=t.rows[0];if(r&&r.cells[0]&&r.cells[0].classList.contains("fh")&&!t.tHead){t.createTHead().appendChild(r)}})}catch(e){}
+    try{var tw=w.document.createTreeWalker(w.document.body,NodeFilter.SHOW_TEXT,null),ns=[],x;while((x=tw.nextNode())){if(/[A-Za-z0-9@:,.()\/&+_-]/.test(x.nodeValue)&&!(x.parentNode.closest&&x.parentNode.closest(".np,style,script")))ns.push(x)}
+      ns.forEach(function(t){var parts=t.nodeValue.split(/([A-Za-z0-9@:,.()\/&+_-]+)/),fr=w.document.createDocumentFragment();parts.forEach(function(pt,i){if(!pt)return;if(i%2){var sp=w.document.createElement("span");sp.className="en";sp.textContent=pt;fr.appendChild(sp)}else fr.appendChild(w.document.createTextNode(pt))});t.parentNode.replaceChild(fr,t)})}catch(e){}
     try{var gn=w.document.querySelector(".gen");if(gn){var tx=gn.textContent.replace(/["\\]/g,"");gn.remove();var st=w.document.createElement("style");st.textContent='@page{@bottom-left{content:"'+tx+'";font:10px '+K+';color:#374151}}';w.document.head.appendChild(st)}}catch(e){}
     try{var n=parseInt(rpp,10);if(n>0){var tb=w.document.querySelector("table thead");if(tb){var rows=[].slice.call(tb.parentNode.tBodies[0].rows);rows.forEach(function(r,i){if((i+1)%n===0&&i<rows.length-1)r.style.breakAfter="page"})}}}catch(e){}
     var done=function(){setTimeout(function(){try{w.focus();w.print()}catch(e){}},400)};
